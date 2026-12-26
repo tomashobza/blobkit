@@ -1,3 +1,4 @@
+import {followPointer} from './follow'
 import './blob.css'
 import React, {useEffect, useRef} from 'react'
 
@@ -30,7 +31,7 @@ function outline(shape, seed) {
 
 function paint(svg, pose, blink=1) {
   const [height,slant,arch,width,tilt,stretch] = pose
-  svg.firstChild.setAttribute('transform',`rotate(${tilt}) scale(${1/Math.sqrt(stretch)} ${stretch})`)
+  svg.firstChild.firstChild.setAttribute('transform',`rotate(${tilt}) scale(${1/Math.sqrt(stretch)} ${stretch})`)
   svg.querySelectorAll('path.eye').forEach((path,i)=>{
     const s = i ? -slant : slant
     const w = Math.abs(arch)*(arch<0?.94:.52)
@@ -40,8 +41,12 @@ function paint(svg, pose, blink=1) {
   })
 }
 
-export function Blob({shape='round',color='#121212',emotion='Calm',seed=1,paused=false,eyesOnly=false}) {
+export function Blob({shape='round',color='#121212',emotion='Calm',seed=1,paused=false,eyesOnly=false,follow=true}) {
   const ref = useRef(null)
+  useEffect(()=>{
+    if(follow && !paused && !eyesOnly && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      return followPointer(ref.current)
+  },[follow,paused,eyesOnly])
   const pose = useRef(poses[emotion] || poses.Calm)
   useEffect(()=>{
     const svg = ref.current
@@ -57,9 +62,11 @@ export function Blob({shape='round',color='#121212',emotion='Calm',seed=1,paused
     const begin = performance.now()
     let lastPose, lastBlink
     function tick(now){
-      const t = Math.min(1,Math.max(0,(now-begin)/390))
+      const t = Math.min(1,Math.max(0,(now-begin)/490))
       if(pose.current !== target){
-        pose.current = t===1 ? target : start.map((v,i)=>v+(target[i]-v)*t*t*(3-2*t))
+        // Damped spring with a short rebound before settling.
+        const ease = 1-Math.exp(-7*t)*(Math.cos(10*t)+.7*Math.sin(10*t))
+        pose.current = t===1 ? target : start.map((v,i)=>v+(target[i]-v)*ease)
       }
       const phase = ((now+seed*837)%(3600+seed%5*431))
       const blink = 1-.86*Math.max(0,1-Math.abs(phase-110)/100)
@@ -74,12 +81,12 @@ export function Blob({shape='round',color='#121212',emotion='Calm',seed=1,paused
     return ()=>cancelAnimationFrame(frame)
   },[emotion,paused,seed,eyesOnly])
   return <svg ref={ref} viewBox={eyesOnly?'-38 -26 76 52':'-120 -120 240 240'} aria-hidden="true">
-    <g><g style={{animation:paused||eyesOnly?'none':`blob-breathe ${3+seed%4*.32}s ease-in-out ${-seed*.71}s infinite`}}>
+    <g><g><g style={{animation:paused||eyesOnly?'none':`blob-breathe ${3+seed%4*.32}s ease-in-out ${-seed*.71}s infinite`}}>
       {!eyesOnly && <path fill={color} d={outline(shape,seed)}/>}
-      <g transform={eyesOnly?'':`translate(${Math.sin(seed*4)*12} ${-6+Math.cos(seed)*6}) rotate(${Math.sin(seed)*9})`}
+      <g className="gaze"><g transform={eyesOnly?'':`translate(${Math.sin(seed*4)*12} ${-6+Math.cos(seed)*6}) rotate(${Math.sin(seed)*9})`}
          stroke={eyesOnly?'currentColor':'white'} strokeLinecap="round" fill="none">
         <path className="eye"/><path className="eye"/>
-      </g>
-    </g></g>
+      </g></g>
+    </g></g></g>
   </svg>
 }
