@@ -1,3 +1,4 @@
+import './blob.css'
 import React, {useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Blob, emotions, shapes} from './Blob'

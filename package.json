@@ -1,1 +1,37 @@
-{"name":"face-study","private":true,"version":"0.0.0","scripts":{"dev":"vite","build":"vite build"},"dependencies":{"react":"18.3.1","react-dom":"18.3.1"},"devDependencies":{"vite":"6.4.3"}}
+{
+  "name": "blobkit",
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run build:lib && vite build --base=./",
+    "build:lib": "esbuild Blob.jsx --bundle --external:react --format=esm --outfile=lib/index.js --banner:js='\"use client\";'",
+    "prepack": "npm run build:lib",
+    "test": "npm run build:lib && node --test test.mjs"
+  },
+  "devDependencies": {
+    "vite": "6.4.3",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "esbuild": "^0.25.0"
+  },
+  "description": "Expressive SVG characters for React",
+  "license": "MIT",
+  "type": "module",
+  "repository": "github:tomashobza/blobkit",
+  "files": [
+    "lib",
+    "index.d.ts",
+    "blob.css"
+  ],
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./lib/index.js"
+    },
+    "./style.css": "./blob.css"
+  },
+  "peerDependencies": {
+    "react": "^18 || ^19"
+  }
+}

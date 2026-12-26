@@ -1,5 +1,4 @@
 import {followPointer} from './follow'
-import './blob.css'
 import React, {useEffect, useRef} from 'react'
 
 // Half height, inward slant, arch, stroke width, head tilt, vertical stretch
@@ -29,20 +28,35 @@ function outline(shape, seed) {
   return 'M'+points.join('L')+'Z'
 }
 
+function eyePath([height,slant,arch],i) {
+  const s = i ? -slant : slant
+  const w = Math.abs(arch)*(arch<0?.94:.52)
+  return `M${-s-w} ${-height+arch/2} Q0 ${-arch*1.5} ${s+w} ${height+arch/2}`
+}
+
+function transform([,,,,tilt,stretch]){
+  return `rotate(${tilt}) scale(${1/Math.sqrt(stretch)} ${stretch})`
+}
+
 function paint(svg, pose, blink=1) {
-  const [height,slant,arch,width,tilt,stretch] = pose
-  svg.firstChild.firstChild.setAttribute('transform',`rotate(${tilt}) scale(${1/Math.sqrt(stretch)} ${stretch})`)
+  svg.firstChild.firstChild.setAttribute('transform',transform(pose))
   svg.querySelectorAll('path.eye').forEach((path,i)=>{
-    const s = i ? -slant : slant
-    const w = Math.abs(arch)*(arch<0?.94:.52)
-    path.setAttribute('d',`M${-s-w} ${-height+arch/2} Q0 ${-arch*1.5} ${s+w} ${height+arch/2}`)
-    path.setAttribute('stroke-width',width)
+    path.setAttribute('d',eyePath(pose,i))
+    path.setAttribute('stroke-width',pose[3])
     path.setAttribute('transform',`translate(${i?21:-21} 0) scale(1 ${blink})`)
   })
 }
 
-export function Blob({shape='round',color='#121212',emotion='Calm',seed=1,paused=false,eyesOnly=false,follow=true}) {
+const palette = ['#ff6810','#995aff','#05b8a5','#171719','#1385ff','#ffae00','#ff388d','#96673f']
+export function Blob({seed:key,shape,color,emotion='calm',paused=false,eyesOnly=false,followCursor:follow=true,size,className}) {
+  const seed = typeof key==='string'
+    ? [...key].reduce((n,c)=>(Math.imul(n,31)+c.codePointAt(0))>>>0,7)%10000
+    : Math.abs(key ?? 1)%10000
+  shape ??= key==null ? 'round' : shapes[Math.floor(seed)%shapes.length]
+  color ??= key==null ? '#121212' : palette[Math.floor(seed/8)%palette.length]
+  emotion = emotion.charAt(0).toUpperCase()+emotion.slice(1)
   const ref = useRef(null)
+  const initial = useRef(poses[emotion] || poses.Calm).current
   useEffect(()=>{
     if(follow && !paused && !eyesOnly && !matchMedia('(prefers-reduced-motion: reduce)').matches)
       return followPointer(ref.current)
@@ -80,12 +94,13 @@ export function Blob({shape='round',color='#121212',emotion='Calm',seed=1,paused
     tick(begin)
     return ()=>cancelAnimationFrame(frame)
   },[emotion,paused,seed,eyesOnly])
-  return <svg ref={ref} viewBox={eyesOnly?'-38 -26 76 52':'-120 -120 240 240'} aria-hidden="true">
-    <g><g><g style={{animation:paused||eyesOnly?'none':`blob-breathe ${3+seed%4*.32}s ease-in-out ${-seed*.71}s infinite`}}>
+  return <svg className={className} width={size} height={size} ref={ref} viewBox={eyesOnly?'-38 -26 76 52':'-120 -120 240 240'} aria-hidden="true">
+    <g><g transform={transform(initial)}><g className="blobkit-idle" style={{animation:paused||eyesOnly?'none':`blob-breathe ${3+seed%4*.32}s ease-in-out ${-seed*.71}s infinite`}}>
       {!eyesOnly && <path fill={color} d={outline(shape,seed)}/>}
       <g className="gaze"><g transform={eyesOnly?'':`translate(${Math.sin(seed*4)*12} ${-6+Math.cos(seed)*6}) rotate(${Math.sin(seed)*9})`}
          stroke={eyesOnly?'currentColor':'white'} strokeLinecap="round" fill="none">
-        <path className="eye"/><path className="eye"/>
+        {[0,1].map(i=><path key={i} className="eye" d={eyePath(initial,i)}
+          strokeWidth={initial[3]} transform={`translate(${i?21:-21} 0)`}/>)}
       </g></g>
     </g></g></g>
   </svg>

@@ -1,0 +1,50 @@
+# Blobkit
+
+Two eyes, one wobbly silhouette. A small React library for expressive SVG characters that blink, breathe and follow the pointer. React is the only runtime dependency.
+
+## Try the playground
+
+Run `npm ci` and `npm run dev` in this repository. Click a character to change its expression, or pick an emotion for the whole group.
+
+## Use in a React app
+
+This preview is available from source. Run `npm pack` in this repository, then run `npm install /path/to/blobkit-0.1.0.tgz` in your React 18 or 19 app.
+
+```jsx
+import { Blob } from 'blobkit'
+import 'blobkit/style.css'
+
+export function Companion({ done }) {
+  return (
+    <Blob
+      seed="astra"
+      size={120}
+      emotion={done ? 'happy' : 'calm'}
+      followCursor
+    />
+  )
+}
+```
+
+Keep the component mounted as the emotion changes so the eyes and body can spring into the next pose.
+
+| Prop | Behavior |
+| --- | --- |
+| seed | A string or number picks a repeatable shape, color, contour and blink timing. |
+| shape | Override with round, square, cloud, triangle, bean, diamond, drop or oval. |
+| color | Any SVG fill color. Choose a color that contrasts with white eyes. |
+| emotion | calm (default), happy, sad, angry, surprised or sleepy |
+| size | SVG width and height in pixels or a CSS length. Omit to size with CSS. |
+| className | CSS class on the SVG. |
+| followCursor | Defaults to true. Turn off to keep the gaze centered. |
+| paused | Show a still expression and disable tracking. |
+| eyesOnly | Draw just the expression in currentColor, useful for controls. |
+
+Without a seed or overrides the character is round and near black. Import the stylesheet once for idle breathing. The SVG is decorative and respects reduced motion on mount. Pair it with a text label if the expression conveys important information.
+
+## Development
+
+- `npm test` checks seeded rendering and all 48 shape and emotion combinations.
+- `npm run build` builds the ESM library in lib and the static playground in dist.
+
+MIT © Tomáš Hobza
