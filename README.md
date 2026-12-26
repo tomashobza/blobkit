@@ -2,7 +2,7 @@
 
 Two eyes, one wobbly silhouette. A small React library for expressive SVG characters that blink, breathe and follow the pointer. React is the only runtime dependency.
 
-## Try the playground
+## [Try the playground](https://tomashobza.github.io/blobkit/)
 
 Run `npm ci` and `npm run dev` in this repository. Click a character to change its expression, or pick an emotion for the whole group.
 
