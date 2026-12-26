@@ -47,14 +47,21 @@ function paint(svg, pose, blink=1) {
   })
 }
 
+// Tempo controls breathing, blinking and expression changes together.
+const tempos = {balanced:1, shy:.82, energetic:1.55, sleepy:.55, curious:1.16}
+export const personalities = Object.keys(tempos)
+export const agentStates = ['idle','listening','thinking','speaking','celebrating']
+
 const palette = ['#ff6810','#995aff','#05b8a5','#171719','#1385ff','#ffae00','#ff388d','#96673f']
-export function Blob({seed:key,shape,color,emotion='calm',paused=false,eyesOnly=false,followCursor:follow=true,size,className}) {
+export function Blob({seed:key,shape,color,emotion='calm',personality='balanced',state='idle',paused=false,eyesOnly=false,followCursor:follow=true,size,className}) {
   const seed = typeof key==='string'
     ? [...key].reduce((n,c)=>(Math.imul(n,31)+c.codePointAt(0))>>>0,7)%10000
     : Math.abs(key ?? 1)%10000
   shape ??= key==null ? 'round' : shapes[Math.floor(seed)%shapes.length]
   color ??= key==null ? '#121212' : palette[Math.floor(seed/8)%palette.length]
   emotion = emotion.charAt(0).toUpperCase()+emotion.slice(1)
+  const tempo = tempos[personality] ?? 1
+  const still = paused || eyesOnly
   const ref = useRef(null)
   const initial = useRef(poses[emotion] || poses.Calm).current
   useEffect(()=>{
@@ -76,13 +83,13 @@ export function Blob({seed:key,shape,color,emotion='calm',paused=false,eyesOnly=
     const begin = performance.now()
     let lastPose, lastBlink
     function tick(now){
-      const t = Math.min(1,Math.max(0,(now-begin)/490))
+      const t = Math.min(1,Math.max(0,(now-begin)*tempo/490))
       if(pose.current !== target){
         // Damped spring with a short rebound before settling.
         const ease = 1-Math.exp(-7*t)*(Math.cos(10*t)+.7*Math.sin(10*t))
         pose.current = t===1 ? target : start.map((v,i)=>v+(target[i]-v)*ease)
       }
-      const phase = ((now+seed*837)%(3600+seed%5*431))
+      const phase = ((now*tempo+seed*837)%(3600+seed%5*431))
       const blink = 1-.86*Math.max(0,1-Math.abs(phase-110)/100)
       if(lastPose !== pose.current || lastBlink !== blink){
         paint(svg,pose.current,blink)
@@ -93,15 +100,17 @@ export function Blob({seed:key,shape,color,emotion='calm',paused=false,eyesOnly=
     }
     tick(begin)
     return ()=>cancelAnimationFrame(frame)
-  },[emotion,paused,seed,eyesOnly])
+  },[emotion,paused,seed,eyesOnly,tempo])
   return <svg className={className} width={size} height={size} ref={ref} viewBox={eyesOnly?'-38 -26 76 52':'-120 -120 240 240'} aria-hidden="true">
-    <g><g transform={transform(initial)}><g className="blobkit-idle" style={{animation:paused||eyesOnly?'none':`blob-breathe ${3+seed%4*.32}s ease-in-out ${-seed*.71}s infinite`}}>
+    <g><g transform={transform(initial)}><g data-personality={personality} data-state={state} className={still?'blobkit-still':'blobkit-motion'}
+      style={{'--bk-delay':`${-(seed%11)*.19}s`}}>
+      <g className="bk-action"><g className="blobkit-idle" style={{animation:paused||eyesOnly?'none':`blob-breathe ${(3+seed%4*.32)/tempo}s ease-in-out ${-seed*.71}s infinite`}}>
       {!eyesOnly && <path fill={color} d={outline(shape,seed)}/>}
-      <g className="gaze"><g transform={eyesOnly?'':`translate(${Math.sin(seed*4)*12} ${-6+Math.cos(seed)*6}) rotate(${Math.sin(seed)*9})`}
+      <g className="gaze"><g className="bk-look"><g transform={eyesOnly?'':`translate(${Math.sin(seed*4)*6} ${-3+Math.cos(seed)*4}) rotate(${Math.sin(seed)*9})`}
          stroke={eyesOnly?'currentColor':'white'} strokeLinecap="round" fill="none">
         {[0,1].map(i=><path key={i} className="eye" d={eyePath(initial,i)}
           strokeWidth={initial[3]} transform={`translate(${i?21:-21} 0)`}/>)}
-      </g></g>
-    </g></g></g>
+      </g></g></g>
+    </g></g></g></g></g>
   </svg>
 }

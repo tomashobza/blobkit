@@ -5,3 +5,47 @@
 @media (prefers-reduced-motion: reduce){
   .blobkit-idle{animation:none!important}
 }
+.blobkit-motion,.blobkit-motion .bk-look{
+  transition:transform .42s cubic-bezier(.2,1.45,.44,1);
+}
+.blobkit-motion[data-personality=shy]{transform:translateY(5px) rotate(-6deg) scale(.93)}
+.blobkit-motion[data-personality=shy] .bk-look{transform:translate(-5px,10px) scale(.86)}
+.blobkit-motion[data-personality=energetic]{animation:bk-hop 1.12s var(--bk-delay) infinite}
+.blobkit-motion[data-personality=sleepy]{transform:translateY(6px) rotate(7deg) scale(1.02,.92)}
+.blobkit-motion[data-personality=sleepy] .bk-look{transform:translateY(5px) scale(1,.64)}
+.blobkit-motion[data-personality=curious]{transform:rotate(-9deg)}
+.blobkit-motion[data-personality=curious] .bk-look{transform:translateY(-2px) scale(1.06)}
+.blobkit-motion[data-state=listening]>.bk-action{animation:bk-nod 2.2s var(--bk-delay) infinite}
+.blobkit-motion[data-state=thinking]>.bk-action .bk-look{animation:bk-ponder 3.6s var(--bk-delay) infinite}
+.blobkit-motion[data-state=speaking]>.bk-action{animation:bk-talk .93s var(--bk-delay) infinite}
+.blobkit-motion[data-state=celebrating]>.bk-action{animation:bk-cheer .84s var(--bk-delay) infinite}
+@keyframes bk-hop{
+  0%,65%,100%{transform:none}
+  12%{transform:translateY(3px) scale(1.03,.96)}
+  36%{transform:translateY(-9px) rotate(3deg)}
+  54%{transform:translateY(2px) scale(1.02,.98)}
+}
+@keyframes bk-nod{
+  0%,45%,100%{transform:rotate(10deg) translateY(-4px)}
+  55%,78%{transform:rotate(6deg) translateY(4px) scale(1,.96)}
+  66%,89%{transform:rotate(8deg) translateY(-3px)}
+}
+@keyframes bk-ponder{
+  0%,12%,100%{translate:0 0}
+  20%,49%{translate:-9px -10px}
+  55%,86%{translate:9px -10px}
+}
+@keyframes bk-talk{
+  0%,65%,100%{transform:none}
+  12%,48%{transform:translateY(-4px) scale(.97,1.06)}
+  29%,56%{transform:translateY(2px) scale(1.02,.96)}
+  79%{transform:translateY(-2px) scale(.99,1.03)}
+}
+@keyframes bk-cheer{
+  0%,50%,100%{transform:translateY(4px) scale(1.05,.93)}
+  25%{transform:translateY(-17px) rotate(-10deg)}
+  75%{transform:translateY(-17px) rotate(10deg)}
+}
+@media(prefers-reduced-motion:reduce){
+  .blobkit-motion,.blobkit-motion *{animation:none!important;transition:none!important}
+}

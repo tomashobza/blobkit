@@ -1,7 +1,7 @@
 import './blob.css'
 import React, {useState} from 'react'
 import {createRoot} from 'react-dom/client'
-import {Blob, emotions, shapes} from './Blob'
+import {Blob, emotions, shapes, personalities, agentStates} from './Blob'
 import './style.css'
 
 const colors=['#ff6810','#995aff','#05b8a5','#171719','#1385ff','#ffae00','#ff388d','#96673f']
@@ -9,7 +9,17 @@ const initial=['Happy','Calm','Surprised','Angry','Sad','Happy','Sleepy','Calm']
 const order=[0,1,2,3,4,7,6,5]
 const mixed=()=>shapes.map(()=>emotions[Math.floor(Math.random()*emotions.length)])
 
+function Picker({label,value,options,onChange}){
+  return <label>{label}
+    <select value={value} onChange={event=>onChange(event.target.value)}>
+      {options.map(option=><option key={option} value={option}>{option[0].toUpperCase()+option.slice(1)}</option>)}
+    </select>
+  </label>
+}
+
 function App(){
+  const [personality,setPersonality]=useState('balanced')
+  const [state,setState]=useState('idle')
   const [faces,setFaces]=useState(initial)
   const [paused,setPaused]=useState(false)
   const [round,setRound]=useState(0)
@@ -31,10 +41,15 @@ function App(){
       const shape=shapes[order[(i+round*3)%8]]
       return <button key={i} aria-label={`${emotion} ${shape}. Change expression`}
         onClick={()=>setFaces(faces.map((f,j)=>i===j?emotions[(emotions.indexOf(f)+1)%emotions.length]:f))}>
-        <Blob {...{shape,emotion,paused}} seed={i+1+round*8} color={colors[(i+round)%8]}/>
+        <Blob {...{shape,emotion,paused,personality,state}} seed={i+1+round*8} color={colors[(i+round)%8]}/>
       </button>
     })}</main>
-    <footer><nav aria-label="Set expressions">{['Mix',...emotions].map(name=>
+    <footer>
+      <div className="settings">
+        <Picker label="Personality" options={personalities} value={personality} onChange={setPersonality}/>
+        <Picker label="Agent state" options={agentStates} value={state} onChange={setState}/>
+      </div>
+      <nav aria-label="Set expressions">{['Mix',...emotions].map(name=>
       <button key={name} aria-pressed={name===active} onClick={()=>setFaces(name==='Mix'?mixed():faces.map(()=>name))}>
         {name==='Mix'?<svg viewBox="0 0 28 20">{['#ff6810','#05b8a5','#995aff'].map((c,i)=><circle key={c} cx={6+i*8} cy={i===1?6:14} r="5" fill={c}/>)}</svg>:<Blob eyesOnly emotion={name}/>}
         {name}

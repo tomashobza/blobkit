@@ -17,3 +17,12 @@ test('all shapes and expressions render complete SVG before hydration',()=>{
     assert.doesNotMatch(svg,/NaN|Infinity/)
   }
 })
+
+import {personalities, agentStates} from './lib/index.js'
+test('personality and action compose without replacing the emotion',()=>{
+  for(const personality of personalities) for(const state of agentStates){
+    const svg=render({personality,state,emotion:'sad'})
+    assert.ok(svg.includes(`data-personality="${personality}" data-state="${state}"`))
+    assert.deepEqual(svg.match(/ d="[^"]+"/g),render({emotion:'sad'}).match(/ d="[^"]+"/g))
+  }
+})

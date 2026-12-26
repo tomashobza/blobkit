@@ -2,6 +2,8 @@
 export function followPointer(svg) {
   const body = svg.firstChild
   const gaze = svg.querySelector('.gaze')
+  const motion = svg.querySelector("[data-state]")
+  let strength = 1
   let pointer, frame, last
   const axis = () => ({eye:0, lean:0, velocity:0})
   const x = axis(), y = axis()
@@ -25,12 +27,14 @@ export function followPointer(svg) {
       dx /= scale
       dy /= scale
     }
-    const error = step(x,dx,dt)+step(y,dy,dt)
+    const focus = motion.dataset.state === "thinking" ? .42 : 1
+    strength += (focus-strength)*(1-Math.exp(-16*dt))
+    const error = step(x,dx,dt)+step(y,dy,dt)+Math.abs(strength-focus)
     // Stretch along the line of sight and compress across it.
     const u = x.lean, v = y.lean
     const a = .03*(u*u-v*v), b = .06*u*v
     body.setAttribute('transform',`matrix(${1+a} ${b} ${b} ${1-a} ${6*u} ${6*v})`)
-    gaze.setAttribute('transform',`translate(${21*x.eye} ${19*y.eye})`)
+    gaze.setAttribute('transform',`translate(${21*x.eye*strength} ${19*y.eye*strength})`)
     frame = error>.001 ? requestAnimationFrame(tick) : null
   }
 
@@ -41,11 +45,16 @@ export function followPointer(svg) {
       frame = requestAnimationFrame(tick)
     }
   }
+  const observer = new MutationObserver(()=>{
+    if(pointer) move(pointer)
+  })
+  observer.observe(motion,{attributes:true,attributeFilter:["data-state"]})
   window.addEventListener('pointermove',move)
   document.addEventListener('pointerleave',move)
   window.addEventListener('blur',move)
   return ()=>{
     cancelAnimationFrame(frame)
+    observer.disconnect()
     window.removeEventListener('pointermove',move)
     document.removeEventListener('pointerleave',move)
     window.removeEventListener('blur',move)

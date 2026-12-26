@@ -18,6 +18,8 @@ export function Companion({ done }) {
   return (
     <Blob
       seed="astra"
+      personality="curious"
+      state={done ? 'celebrating' : 'thinking'}
       size={120}
       emotion={done ? 'happy' : 'calm'}
       followCursor
@@ -30,6 +32,8 @@ Keep the component mounted as the emotion changes so the eyes and body can sprin
 
 | Prop | Behavior |
 | --- | --- |
+| personality | balanced (default), shy, energetic, sleepy or curious. Sets posture and tempo. |
+| state | idle (default), listening, thinking, speaking or celebrating. Sets the current action. |
 | seed | A string or number picks a repeatable shape, color, contour and blink timing. |
 | shape | Override with round, square, cloud, triangle, bean, diamond, drop or oval. |
 | color | Any SVG fill color. Choose a color that contrasts with white eyes. |
@@ -40,7 +44,11 @@ Keep the component mounted as the emotion changes so the eyes and body can sprin
 | paused | Show a still expression and disable tracking. |
 | eyesOnly | Draw just the expression in currentColor, useful for controls. |
 
-Without a seed or overrides the character is round and near black. Import the stylesheet once for idle breathing. The SVG is decorative and respects reduced motion on mount. Pair it with a text label if the expression conveys important information.
+Without a seed or overrides the character is round and near black. Import the stylesheet once for breathing, personality and agent motion.
+
+Drive `state` from your app. Listening nods, thinking glances upward, speaking pulses and celebrating jumps. Each action loops until you change it. Speaking is a visual rhythm without microphone access or audio synchronization. Set `state="idle"` to return to the character’s usual behavior. The expression stays independent.
+
+ The SVG is decorative and respects reduced motion on mount. Pair it with a text label if the expression conveys important information.
 
 ## Development
 
