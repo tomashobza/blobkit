@@ -26,3 +26,10 @@ test('personality and action compose without replacing the emotion',()=>{
     assert.deepEqual(svg.match(/ d="[^"]+"/g),render({emotion:'sad'}).match(/ d="[^"]+"/g))
   }
 })
+
+test('asymmetric expressions give each eye its own contour',()=>{
+  for(const emotion of ['wink','skeptical','confused']){
+    const [left,right]=render({emotion,eyesOnly:true}).match(/ d="[^"]+"/g)
+    assert.notEqual(left,right)
+  }
+})

@@ -15,10 +15,10 @@
 .blobkit-motion[data-personality=sleepy] .bk-look{transform:translateY(5px) scale(1,.64)}
 .blobkit-motion[data-personality=curious]{transform:rotate(-9deg)}
 .blobkit-motion[data-personality=curious] .bk-look{transform:translateY(-2px) scale(1.06)}
-.blobkit-motion[data-state=listening]>.bk-action{animation:bk-nod 2.2s var(--bk-delay) infinite}
-.blobkit-motion[data-state=thinking]>.bk-action .bk-look{animation:bk-ponder 3.6s var(--bk-delay) infinite}
-.blobkit-motion[data-state=speaking]>.bk-action{animation:bk-talk .93s var(--bk-delay) infinite}
-.blobkit-motion[data-state=celebrating]>.bk-action{animation:bk-cheer .84s var(--bk-delay) infinite}
+.blobkit-motion[data-state=listening] .bk-action{animation:bk-nod 2.2s var(--bk-delay) infinite}
+.blobkit-motion[data-state=thinking] .bk-action .bk-look{animation:bk-ponder 3.6s var(--bk-delay) infinite}
+.blobkit-motion[data-state=speaking] .bk-action{animation:bk-talk .93s var(--bk-delay) infinite}
+.blobkit-motion[data-state=celebrating] .bk-action{animation:bk-cheer .84s var(--bk-delay) infinite}
 @keyframes bk-hop{
   0%,65%,100%{transform:none}
   12%{transform:translateY(3px) scale(1.03,.96)}

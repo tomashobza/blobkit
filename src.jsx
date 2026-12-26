@@ -41,7 +41,7 @@ function App(){
       const shape=shapes[order[(i+round*3)%8]]
       return <button key={i} aria-label={`${emotion} ${shape}. Change expression`}
         onClick={()=>setFaces(faces.map((f,j)=>i===j?emotions[(emotions.indexOf(f)+1)%emotions.length]:f))}>
-        <Blob {...{shape,emotion,paused,personality,state}} seed={i+1+round*8} color={colors[(i+round)%8]}/>
+        <Blob autonomous draggable {...{shape,emotion,paused,personality,state}} seed={i+1+round*8} color={colors[(i+round)%8]}/>
       </button>
     })}</main>
     <footer>
@@ -54,7 +54,7 @@ function App(){
         {name==='Mix'?<svg viewBox="0 0 28 20">{['#ff6810','#05b8a5','#995aff'].map((c,i)=><circle key={c} cx={6+i*8} cy={i===1?6:14} r="5" fill={c}/>)}</svg>:<Blob eyesOnly emotion={name}/>}
         {name}
       </button>)}</nav>
-      <p>Click a blob to change its expression</p>
+      <p>Click to change moods · Drag to stretch · Wait for a nap</p>
     </footer>
   </>
 }

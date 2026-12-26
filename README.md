@@ -37,10 +37,12 @@ Keep the component mounted as the emotion changes so the eyes and body can sprin
 | seed | A string or number picks a repeatable shape, color, contour and blink timing. |
 | shape | Override with round, square, cloud, triangle, bean, diamond, drop or oval. |
 | color | Any SVG fill color. Choose a color that contrasts with white eyes. |
-| emotion | calm (default), happy, sad, angry, surprised or sleepy |
+| emotion | calm (default), happy, sad, angry, surprised, wink, skeptical, confused or sleepy |
 | size | SVG width and height in pixels or a CSS length. Omit to size with CSS. |
 | className | CSS class on the SVG. |
 | followCursor | Defaults to true. Turn off to keep the gaze centered. |
+| autonomous | Off by default. When idle, glance around after 4–7 seconds of inactivity, then nap until pointer or keyboard activity. The selected emotion returns on wake. |
+| draggable | Off by default. Pull to stretch and release to spring back. On touchscreens drag horizontally to keep vertical scrolling available. |
 | paused | Show a still expression and disable tracking. |
 | eyesOnly | Draw just the expression in currentColor, useful for controls. |
 
@@ -52,7 +54,7 @@ Drive `state` from your app. Listening nods, thinking glances upward, speaking p
 
 ## Development
 
-- `npm test` checks seeded rendering and all 48 shape and emotion combinations.
+- `npm test` checks seeded rendering and all 72 shape and emotion combinations.
 - `npm run build` builds the ESM library in lib and the static playground in dist.
 
 MIT © Tomáš Hobza

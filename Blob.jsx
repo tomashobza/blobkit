@@ -1,5 +1,6 @@
+import {wander,stretch} from './behavior'
 import {followPointer} from './follow'
-import React, {useEffect, useRef} from 'react'
+import React, {useEffect, useRef, useState} from 'react'
 
 // Half height, inward slant, arch, stroke width, head tilt, vertical stretch
 const poses = {
@@ -8,7 +9,14 @@ const poses = {
   Sad: [9,-7,0,12,-9,.91],
   Angry: [5,10,0,12,0,.94],
   Surprised: [10,0,0,21,-5,1.1],
+  Wink: [13,0,0,12,-7,1.02,0,0,19],
+  Skeptical: [4,2,0,12,8,.97,12,0,0],
+  Confused: [14,0,0,12,-14,1,6,-3,0],
   Sleepy: [0,0,-13,9,12,.87],
+}
+// Expand symmetric poses so both eyes interpolate independently.
+for(const pose of Object.values(poses)){
+  if(pose.length===6) pose.push(...pose.slice(0,3))
 }
 export const emotions = Object.keys(poses)
 export const shapes = ['round','square','cloud','triangle','bean','diamond','drop','oval']
@@ -28,7 +36,8 @@ function outline(shape, seed) {
   return 'M'+points.join('L')+'Z'
 }
 
-function eyePath([height,slant,arch],i) {
+function eyePath(pose,i) {
+  const [height,slant,arch] = i ? pose.slice(6) : pose
   const s = i ? -slant : slant
   const w = Math.abs(arch)*(arch<0?.94:.52)
   return `M${-s-w} ${-height+arch/2} Q0 ${-arch*1.5} ${s+w} ${height+arch/2}`
@@ -53,7 +62,7 @@ export const personalities = Object.keys(tempos)
 export const agentStates = ['idle','listening','thinking','speaking','celebrating']
 
 const palette = ['#ff6810','#995aff','#05b8a5','#171719','#1385ff','#ffae00','#ff388d','#96673f']
-export function Blob({seed:key,shape,color,emotion='calm',personality='balanced',state='idle',paused=false,eyesOnly=false,followCursor:follow=true,size,className}) {
+export function Blob({seed:key,shape,color,emotion='calm',personality='balanced',state='idle',paused=false,eyesOnly=false,autonomous=false,draggable=false,followCursor:follow=true,size,className}) {
   const seed = typeof key==='string'
     ? [...key].reduce((n,c)=>(Math.imul(n,31)+c.codePointAt(0))>>>0,7)%10000
     : Math.abs(key ?? 1)%10000
@@ -63,6 +72,18 @@ export function Blob({seed:key,shape,color,emotion='calm',personality='balanced'
   const tempo = tempos[personality] ?? 1
   const still = paused || eyesOnly
   const ref = useRef(null)
+  const [sleeping,setSleeping]=useState(false)
+  const idle=autonomous && !still && state==='idle'
+  const requested=emotion
+  useEffect(()=>{
+    if(idle && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      return wander(ref.current,seed,setSleeping)
+  },[idle,seed,requested])
+  useEffect(()=>{
+    if(draggable && !still && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      return stretch(ref.current)
+  },[draggable,still])
+  if(idle && sleeping) emotion='Sleepy'
   const initial = useRef(poses[emotion] || poses.Calm).current
   useEffect(()=>{
     if(follow && !paused && !eyesOnly && !matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -101,16 +122,16 @@ export function Blob({seed:key,shape,color,emotion='calm',personality='balanced'
     tick(begin)
     return ()=>cancelAnimationFrame(frame)
   },[emotion,paused,seed,eyesOnly,tempo])
-  return <svg className={className} width={size} height={size} ref={ref} viewBox={eyesOnly?'-38 -26 76 52':'-120 -120 240 240'} aria-hidden="true">
+  return <svg style={draggable&&!still?{touchAction:'pan-y pinch-zoom',cursor:'grab',userSelect:'none'}:undefined} className={className} width={size} height={size} ref={ref} viewBox={eyesOnly?'-38 -26 76 52':'-120 -120 240 240'} aria-hidden="true">
     <g><g transform={transform(initial)}><g data-personality={personality} data-state={state} className={still?'blobkit-still':'blobkit-motion'}
       style={{'--bk-delay':`${-(seed%11)*.19}s`}}>
-      <g className="bk-action"><g className="blobkit-idle" style={{animation:paused||eyesOnly?'none':`blob-breathe ${(3+seed%4*.32)/tempo}s ease-in-out ${-seed*.71}s infinite`}}>
+      <g className="bk-pull"><g className="bk-action"><g className="blobkit-idle" style={{animation:paused||eyesOnly?'none':`blob-breathe ${(3+seed%4*.32)/tempo}s ease-in-out ${-seed*.71}s infinite`}}>
       {!eyesOnly && <path fill={color} d={outline(shape,seed)}/>}
-      <g className="gaze"><g className="bk-look"><g transform={eyesOnly?'':`translate(${Math.sin(seed*4)*6} ${-3+Math.cos(seed)*4}) rotate(${Math.sin(seed)*9})`}
+      <g className="bk-wander" style={{transition:"transform .32s ease-out"}}><g className="gaze"><g className="bk-look"><g transform={eyesOnly?'':`translate(${Math.sin(seed*4)*6} ${-3+Math.cos(seed)*4}) rotate(${Math.sin(seed)*9})`}
          stroke={eyesOnly?'currentColor':'white'} strokeLinecap="round" fill="none">
         {[0,1].map(i=><path key={i} className="eye" d={eyePath(initial,i)}
           strokeWidth={initial[3]} transform={`translate(${i?21:-21} 0)`}/>)}
-      </g></g></g>
-    </g></g></g></g></g>
+      </g></g></g></g>
+    </g></g></g></g></g></g>
   </svg>
 }

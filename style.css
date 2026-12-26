@@ -41,3 +41,10 @@ p{color:#777;font-size:13px;margin:18px 0 0}
   .settings select{font-size:12px;padding:6px}
   main{width:min(92vw,34svh)}
 }
+nav button{width:clamp(67px,9vw,89px)}
+@media(max-width:770px){
+  nav{display:grid;grid-template-columns:repeat(5,1fr)}
+  nav button{width:18vw;height:48px}
+  main{width:min(92vw,31svh)}
+  p{font-size:11px}
+}
