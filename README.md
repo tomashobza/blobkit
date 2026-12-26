@@ -1,4 +1,4 @@
-# Blobkit
+# [![Blobkit — Expressive SVG characters for React](https://raw.githubusercontent.com/tomashobza/blobkit/main/assets/banner.png)](https://tomashobza.github.io/blobkit/)
 
 Two eyes, one wobbly silhouette. A small React library for expressive SVG characters that blink, breathe and follow the pointer. React is the only runtime dependency.
 
