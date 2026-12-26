@@ -1,36 +1,45 @@
 import React, {useState} from 'react'
 import {createRoot} from 'react-dom/client'
+import {Blob, emotions, shapes} from './Blob'
 import './style.css'
 
-const poses = {
-  Neutral: {eyes: [0,0], tilt: 0, mouth: [139,141,139]},
-  Happy: {eyes: [-2,-2], tilt: -3, mouth: [134,158,134]},
-  Sad: {eyes: [4,4], tilt: 4, mouth: [148,128,148]},
-  Confused: {eyes: [-7,4], tilt: -8, mouth: [143,135,137]},
-}
-const colors = {Apricot:'#ffa677', Butter:'#f5d66d', Sage:'#a5c7a1', Lilac:'#beaee0'}
-
-function Face({expression,color}) {
-  const {eyes, tilt, mouth} = poses[expression]
-  const curve = (1-0.5)*((mouth[0]+mouth[2])/2-mouth[1])
-  return <svg viewBox="0 0 240 200" role="img" aria-label={expression+' face'}>
-    <g className="head" style={{transform:'rotate('+tilt+'deg)'}}>
-      <path fill={color} d="M18 145C18 99 41 35 96 22C145 9 198 31 216 94C223 119 230 150 215 163C190 185 65 187 31 168C21 162 18 155 18 145Z"/>
-      {[83,153].map((x,i)=><circle key={x} cx={x} cy="97" r="8" style={{transform:'translateY('+eyes[i]+'px)'}}/>)}
-      <path d="M111 80L124 80L119 119" fill="none" stroke="currentColor" strokeWidth="11" strokeLinejoin="round" strokeLinecap="round"/>
-      <g style={{transform:'translate(120px,'+(mouth[0]+mouth[2])/2+'px) rotate('+Math.atan2(mouth[2]-mouth[0],44)+'rad)'}}>
-        <path className="mouth" style={{transform:'scaleY('+(-curve/10)+')'}} d="M-22 0Q0 20 22 0" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" vectorEffect="non-scaling-stroke"/>
-      </g>
-    </g>
-  </svg>
-}
+const colors=['#ff6810','#995aff','#05b8a5','#171719','#1385ff','#ffae00','#ff388d','#96673f']
+const initial=['Happy','Calm','Surprised','Angry','Sad','Happy','Sleepy','Calm']
+const order=[0,1,2,3,4,7,6,5]
+const mixed=()=>shapes.map(()=>emotions[Math.floor(Math.random()*emotions.length)])
 
 function App(){
-  const [expression,setExpression]=useState('Neutral')
-  const [color,setColor]=useState('Apricot')
-  return <main><header><h1>Face study</h1></header><section aria-label="Character preview"><Face expression={expression} color={colors[color]}/></section><footer>
-    <fieldset><legend>Expression</legend><div>{Object.keys(poses).map(name=><button key={name} aria-pressed={expression===name} onClick={()=>setExpression(name)}>{name}</button>)}</div></fieldset>
-    <fieldset><legend>Color</legend><div>{Object.entries(colors).map(([name,hex])=><button className="swatch" key={name} title={name} aria-label={name} aria-pressed={color===name} onClick={()=>setColor(name)} style={{background:hex}}/>)}</div></fieldset>
-  </footer></main>
+  const [faces,setFaces]=useState(initial)
+  const [paused,setPaused]=useState(false)
+  const [round,setRound]=useState(0)
+  const active=faces.every(f=>f===faces[0])?faces[0]:'Mix'
+  return <>
+    <header>
+      <h1><Blob paused/>Blobkit</h1>
+      <div>
+        <button aria-label={paused?'Play animation':'Pause animation'} onClick={()=>setPaused(!paused)}>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d={paused?'M6 3L21 12L6 21Z':'M5 4H10V20H5Z M14 4H19V20H14Z'}/></svg>
+        </button>
+        <button className="shuffle" onClick={()=>{setRound(round+1);setFaces(mixed())}}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6H5C11 6 13 18 18 18H21M18 15L21 18L18 21M3 18H5Q8 18 10 15M14 9Q16 6 18 6H21M18 3L21 6L18 9"/></svg>
+          Shuffle
+        </button>
+      </div>
+    </header>
+    <main>{faces.map((emotion,i)=>{
+      const shape=shapes[order[(i+round*3)%8]]
+      return <button key={i} aria-label={`${emotion} ${shape}. Change expression`}
+        onClick={()=>setFaces(faces.map((f,j)=>i===j?emotions[(emotions.indexOf(f)+1)%emotions.length]:f))}>
+        <Blob {...{shape,emotion,paused}} seed={i+1+round*8} color={colors[(i+round)%8]}/>
+      </button>
+    })}</main>
+    <footer><nav aria-label="Set expressions">{['Mix',...emotions].map(name=>
+      <button key={name} aria-pressed={name===active} onClick={()=>setFaces(name==='Mix'?mixed():faces.map(()=>name))}>
+        {name==='Mix'?<svg viewBox="0 0 28 20">{['#ff6810','#05b8a5','#995aff'].map((c,i)=><circle key={c} cx={6+i*8} cy={i===1?6:14} r="5" fill={c}/>)}</svg>:<Blob eyesOnly emotion={name}/>}
+        {name}
+      </button>)}</nav>
+      <p>Click a blob to change its expression</p>
+    </footer>
+  </>
 }
 createRoot(document.getElementById('root')).render(<App/>)
