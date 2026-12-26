@@ -28,8 +28,8 @@ export function followPointer(svg) {
     const error = step(x,dx,dt)+step(y,dy,dt)
     // Stretch along the line of sight and compress across it.
     const u = x.lean, v = y.lean
-    const a = .075*(u*u-v*v), b = .15*u*v
-    body.setAttribute('transform',`matrix(${1+a} ${b} ${b} ${1-a} ${10*u} ${10*v})`)
+    const a = .03*(u*u-v*v), b = .06*u*v
+    body.setAttribute('transform',`matrix(${1+a} ${b} ${b} ${1-a} ${6*u} ${6*v})`)
     gaze.setAttribute('transform',`translate(${21*x.eye} ${19*y.eye})`)
     frame = error>.001 ? requestAnimationFrame(tick) : null
   }
