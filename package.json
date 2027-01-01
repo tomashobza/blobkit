@@ -1,6 +1,6 @@
 {
   "name": "blobkit",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "scripts": {
     "dev": "vite",
     "build": "npm run build:lib && vite build --base=./",
@@ -17,7 +17,10 @@
   "description": "Expressive SVG characters for React",
   "license": "MIT",
   "type": "module",
-  "repository": "github:tomashobza/blobkit",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tomashobza/blobkit.git"
+  },
   "files": [
     "lib",
     "index.d.ts",

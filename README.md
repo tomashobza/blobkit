@@ -8,7 +8,11 @@ Run `npm ci` and `npm run dev` in this repository. Click a character to change i
 
 ## Use in a React app
 
-This preview is available from source. Run `npm pack` in this repository, then run `npm install /path/to/blobkit-0.1.0.tgz` in your React 18 or 19 app.
+In a React 18 or 19 app, install [Blobkit](https://www.npmjs.com/package/blobkit) with npm.
+
+```sh
+npm install blobkit
+```
 
 ```jsx
 import { Blob } from 'blobkit'
